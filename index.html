@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OmiSwap 3.0</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+        body{background:#0a0e27;color:#fff;min-height:100vh;overflow-x:hidden}
+        .bg{position:fixed;inset:0;background:linear-gradient(135deg,#0a0e27,#1a237e);z-index:-2}
+        .water{position:fixed;inset:0;opacity:.15;z-index:-1;background:radial-gradient(circle at 20% 80%,rgba(64,196,255,.3),transparent 50%),radial-gradient(circle at 80% 20%,rgba(41,121,255,.3),transparent 50%);animation:flow 20s infinite}
+        @keyframes flow{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+        .app{max-width:500px;margin:0 auto;padding:20px}
+        .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-top:10px}
+        .logo{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800}
+        .logo-icon{width:44px;height:44px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#40c4ff,#2979ff);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px rgba(64,196,255,.3)}
+        .logo-icon img{width:100%;height:100%;object-fit:cover}
+        .connect-btn{background:linear-gradient(90deg,#2979ff,#40c4ff);border:none;color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 4px 15px rgba(41,121,255,.4)}
+        .connect-btn:active{transform:scale(0.95)}
+        .status-bar{display:flex;align-items:center;gap:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px}
+        .status-bar.connected{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.3)}
+        .status-dot{width:10px;height:10px;background:#f59e0b;border-radius:50%;animation:pulse 2s infinite}
+        .status-bar.connected .status-dot{background:#4ade80}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+        .hero-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:28px 24px;text-align:center;margin-bottom:20px}
+        .hero-img{width:140px;height:140px;margin:0 auto 20px;border-radius:50%;object-fit:cover;animation:float 3s ease-in-out infinite;box-shadow:0 0 40px rgba(64,196,255,.3)}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+        .balance-label{color:rgba(255,255,255,.6);font-size:14px;margin-bottom:8px}
+        .balance{font-size:42px;font-weight:800;margin-bottom:12px;text-shadow:0 0 30px rgba(64,196,255,.5)}
+        .change-badge{display:inline-flex;align-items:center;gap:6px;color:#4ade80;background:rgba(74,222,128,.1);padding:8px 16px;border-radius:20px;font-size:14px;font-weight:600;margin-bottom:24px}
+        .actions{display:flex;gap:12px;justify-content:center;margin-bottom:20px}
+        .action-btn{background:linear-gradient(135deg,rgba(64,196,255,.2),rgba(41,121,255,.2));border:1px solid rgba(64,196,255,.3);color:#fff;padding:14px 20px;border-radius:14px;font-weight:600;cursor:pointer;flex:1;max-width:100px}
+        .action-btn:active{transform:scale(0.95)}
+        .wallet-panel{background:rgba(0,0,0,.2);border-radius:16px;padding:16px;margin-top:16px;display:none}
+        .wallet-panel.show{display:block}
+        .panel-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+        .panel-row:first-child{border-bottom:1px solid rgba(255,255,255,.1)}
+        .panel-label{font-size:13px;color:rgba(255,255,255,.6)}
+        .panel-value{font-weight:700;font-size:15px}
+        .panel-value.address{color:#40c4ff;cursor:pointer;font-family:'Courier New',monospace}
+        .features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+        .feature-card{background:linear-gradient(135deg,rgba(64,196,255,.1),rgba(41,121,255,.1));border:1px solid rgba(64,196,255,.2);border-radius:20px;padding:20px;text-align:center;cursor:pointer}
+        .feature-card:active{transform:scale(0.95)}
+        .feature-icon{font-size:32px;margin-bottom:8px}
+        .feature-card h3{font-size:15px;font-weight:700;margin-bottom:4px}
+        .feature-card p{font-size:12px;color:rgba(255,255,255,.6)}
+        .assets-section{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:24px}
+        .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+        .section-header h2{font-size:18px;font-weight:700}
+        .add-btn{background:none;border:none;color:#40c4ff;font-size:14px;font-weight:600;cursor:pointer}
+        .asset-item{display:flex;align-items:center;gap:14px;padding:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:16px;margin-bottom:10px}
+        .asset-icon{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#40c4ff,#2979ff);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700}
+        .asset-info{flex:1}
+        .asset-symbol{font-weight:700;font-size:16px}
+        .asset-name{font-size:13px;color:rgba(255,255,255,.6)}
+        .asset-price{text-align:right}
+        .asset-amount{font-weight:700;font-size:15px}
+        .asset-value{font-size:13px;color:rgba(255,255,255,.6)}
+        .positive{color:#4ade80;font-weight:600}
+        .empty-state{text-align:center;padding:40px 20px;color:rgba(255,255,255,.6)}
+        .connect-btn-small{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#40c4ff;padding:10px 20px;border-radius:10px;font-weight:600;cursor:pointer;margin-top:12px}
+        .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(200px);background:rgba(0,0,0,.95);border:1px solid rgba(64,196,255,.3);border-radius:16px;padding:16px 24px;display:flex;align-items:center;gap:12px;transition:transform .3s;z-index:1000}
+        .toast.show{transform:translateX(-50%) translateY(0)}
+        .toast-icon{font-size:20px}
+        .toast-message{font-size:14px;font-weight:500}
+    </style>
+</head>
+<body>
+    <div class="bg"></div>
+    <div class="water"></div>
+    
+    <div class="app">
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <!-- YOUR LOGO HERE - Falls back to 🐬 if missing -->
+                    <img src="./omi.png" alt="Logo" onerror="this.style.display='none';this.parentElement.innerHTML='🐬'">
+                </div>
+                <span>OmiSwap</span>
+            </div>
+            <button class="connect-btn" id="connectBtn">Connect Wallet</button>
+        </header>
+
+        <div class="status-bar" id="statusBar">
+            <span class="status-dot"></span>
+            <span id="statusText">Not connected • Install Phantom to continue</span>
+        </div>
+
+        <div class="hero-card">
+            <!-- YOUR LARGE LOGO HERE - Falls back to 🐬 if missing -->
+            <img src="./omi.png" class="hero-img" alt="OmiSwap" onerror="this.style.display='none';this.parentElement.insertAdjacentHTML('afterbegin','<div style=\'font-size:100px;margin-bottom:20px;animation:float 3s ease-in-out infinite\'>🐬</div>')">
+            
+            <p class="balance-label">Total Balance</p>
+            <h1 class="balance" id="balance">$0.00</h1>
+            <div class="change-badge"><span>📈</span><span>+8.42% ($968.20)</span></div>
+            
+            <div class="actions">
+                <button class="action-btn" onclick="action('swap')">🔄 Swap</button>
+                <button class="action-btn" onclick="action('send')">✈️ Send</button>
+                <button class="action-btn" onclick="copyAddress()">📋 Copy</button>
+            </div>
+
+            <div class="wallet-panel" id="walletPanel">
+                <div class="panel-row"><span class="panel-label">Address</span><span class="panel-value address" id="walletAddress" onclick="copyAddress()">--</span></div>
+                <div class="panel-row"><span class="panel-label">SOL Balance</span><span class="panel-value" id="solBalance">0 SOL</span></div>
+            </div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card" onclick="action('swap')"><div class="feature-icon">🔄</div><h3>Quick Swap</h3><p>Exchange tokens</p></div>
+            <div class="feature-card" onclick="action('nft')"><div class="feature-icon">🎨</div><h3>NFT Gallery</h3><p>View collection</p></div>
+            <div class="feature-card" onclick="action('chat')"><div class="feature-icon">💬</div><h3>Chat & Trade</h3><p>Talk with traders</p></div>
+            <div class="feature-card" onclick="action('community')"><div class="feature-icon">👥</div><h3>Community</h3><p>Join groups</p></div>
+        </div>
+
+        <div class="assets-section">
+            <div class="section-header"><h2>Your Assets</h2><button class="add-btn">+ Add</button></div>
+            <div id="assetsList"><div class="empty-state"><p>Connect wallet to view your assets</p><button class="connect-btn-small" onclick="toggleConnect()">Connect Now</button></div></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"><span class="toast-icon" id="toastIcon">ℹ️</span><span class="toast-message" id="toastMessage">Message</span></div>
+
+    <script>
+        // === WALLET CONNECTION ===
+        let provider=null,connected=false,publicKey=null,balance=0;
+        
+        function getProvider(){
+            if('phantom'in window&&window.phantom?.solana?.isPhantom)return window.phantom.solana;
+            if('solflare'in window&&window.solflare?.isSolflare)return window.solflare;
+            return null
+        }
+        
+        async function toggleConnect(){
+            if(connected){disconnect()}else{await connect()}
+        }
+        
+        async function connect(){
+            provider=getProvider();
+            if(!provider){
+                showToast('📲 Install Phantom first',3000);
+                setTimeout(()=>window.open('https://phantom.app/','_blank'),1000);
+                return
+            }
+            document.getElementById('connectBtn').textContent='Connecting...';
+            try{
+                const resp=await provider.connect();
+                publicKey=resp.publicKey.toString();
+                connected=true;
+                sessionStorage.setItem('wallet_connected','true');
+                document.getElementById('connectBtn').textContent='Disconnect';
+                document.getElementById('statusBar').classList.add('connected');
+                document.getElementById('statusText').textContent='Connected to '+(provider.isPhantom?'Phantom':'Solflare');
+                document.getElementById('walletPanel').classList.add('show');
+                document.getElementById('walletAddress').textContent=publicKey.slice(0,6)+'...'+publicKey.slice(-4);
+                await fetchBalance();
+                provider.on('disconnect',disconnect);
+                showToast('✅ Wallet connected!',2000)
+            }catch(err){
+                document.getElementById('connectBtn').textContent='Connect Wallet';
+                showToast('❌ '+err.message,3000)
+            }
+        }
+        
+        function disconnect(){
+            if(provider)try{provider.disconnect()}catch(e){}
+            connected=false;publicKey=null;balance=0;provider=null;
+            sessionStorage.removeItem('wallet_connected');
+            document.getElementById('connectBtn').textContent='Connect Wallet';
+            document.getElementById('statusBar').classList.remove('connected');
+            document.getElementById('statusText').textContent='Not connected • Install Phantom to continue';
+            document.getElementById('walletPanel').classList.remove('show');
+            document.getElementById('balance').textContent='$0.00';
+            document.getElementById('assetsList').innerHTML='<div class="empty-state"><p>Connect wallet to view your assets</p><button class="connect-btn-small" onclick="toggleConnect()">Connect Now</button></div>';
+            showToast('🔒 Disconnected',2000)
+        }
+        
+        async function fetchBalance(){
+            if(!publicKey)return;
+            try{
+                const res=await fetch('https://api.mainnet-beta.solana.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',params:[publicKey]})});
+                const data=await res.json();
+                balance=(data.result?.value||0)/1000000000;
+                const usd=balance*98.5;
+                document.getElementById('solBalance').textContent=balance.toFixed(4)+' SOL';
+                document.getElementById('balance').textContent='$'+usd.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+                renderAssets()
+            }catch(err){document.getElementById('solBalance').textContent='-- SOL'}
+        }
+        
+        function renderAssets(){
+            const usd=balance*98.5;
+            document.getElementById('assetsList').innerHTML=`
+                <div class="asset-item"><div class="asset-icon">◎</div><div class="asset-info"><div class="asset-symbol">SOL</div><div class="asset-name">Solana</div></div><div class="asset-price"><div class="asset-amount">${balance.toFixed(4)}</div><div class="asset-value">$${usd.toFixed(2)}</div></div><span class="positive">+5.2%</span></div>
+                <div class="asset-item"><div class="asset-icon" style="background:linear-gradient(135deg,#7c4dff,#40c4ff)">🐬</div><div class="asset-info"><div class="asset-symbol">OMI</div><div class="asset-name">OmiSwap</div></div><div class="asset-price"><div class="asset-amount">12,500</div><div class="asset-value">$5,625.00</div></div><span class="positive">+12.5%</span></div>
+                <div class="asset-item"><div class="asset-icon" style="background:linear-gradient(135deg,#2775ca,#40c4ff)">$</div><div class="asset-info"><div class="asset-symbol">USDC</div><div class="asset-name">USD Coin</div></div><div class="asset-price"><div class="asset-amount">2,500</div><div class="asset-value">$2,500.00</div></div><span style="color:rgba(255,255,255,.6)">0.0%</span></div>`
+        }
+        
+        function action(type){
+            if(!connected&&type!=='community'){showToast('🔗 Connect wallet first',2000);return}
+            if(type==='send'){
+                const to=prompt('Recipient address:');if(!to)return;
+                const amt=prompt('Amount (SOL):');if(!amt||isNaN(amt))return;
+                sendSOL(to,parseFloat(amt))
+            }else{
+                const msgs={swap:'🔄 Swap coming soon',nft:'🎨 NFTs coming soon',chat:'💬 Chat coming soon',community:'👥 Community coming soon'};
+                showToast(msgs[type],2000)
+            }
+        }
+        
+        async function sendSOL(to,amt){
+            showToast('⏳ Sending...',2000);
+            try{
+                if(typeof solanaWeb3!=='undefined'){
+                    const conn=new solanaWeb3.Connection('https://api.mainnet-beta.solana.com');
+                    const tx=new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({fromPubkey:new solanaWeb3.PublicKey(publicKey),toPubkey:new solanaWeb3.PublicKey(to),lamports:amt*1000000000}));
+                    const{blockhash}=await conn.getLatestBlockhash();
+                    tx.recentBlockhash=blockhash;tx.feePayer=new solanaWeb3.PublicKey(publicKey);
+                    const signed=await provider.signTransaction(tx);
+                    const sig=await conn.sendRawTransaction(signed.serialize());
+                    showToast('✅ Sent! '+sig.slice(0,10)+'...',4000);
+                    setTimeout(fetchBalance,2000)
+                }else{
+                    window.location.href=`https://phantom.app/ul/transfer?recipient=${encodeURIComponent(to)}&amount=${amt}`
+                }
+            }catch(err){showToast('❌ '+err.message,3000)}
+        }
+        
+        function copyAddress(){if(!publicKey)return showToast('⚠️ Connect first',2000);navigator.clipboard.writeText(publicKey).then(()=>showToast('✅ Copied!',2000))}
+        
+        function showToast(msg,dur=3000){
+            const t=document.getElementById('toast'),i=document.getElementById('toastIcon'),m=document.getElementById('toastMessage');
+            const emojis={'✅':'✅','❌':'❌','⏳':'⏳','🔗':'🔗','🔒':'🔒','📲':'📲','⚠️':'⚠️'};
+            const found=Object.keys(emojis).find(e=>msg.includes(e));
+            i.textContent=found||'ℹ️';
+            m.textContent=msg.replace(/[✅❌⏳🔗🔒📲⚠️🔄🎨💬👥]/g,'').trim();
+            t.classList.add('show');
+            setTimeout(()=>t.classList.remove('show'),dur)
+        }
+        
+        document.getElementById('connectBtn').addEventListener('click',toggleConnect);
+        window.addEventListener('load',()=>{if(sessionStorage.getItem('wallet_connected')==='true'){const p=getProvider();if(p&&p.isConnected)setTimeout(connect,500)}});
+    </script>
+    <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
+</body>
+</html>
