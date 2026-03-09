@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmiSwap3.0</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(180deg, #0a1f44 0%, #001122 100%);
+      color: #e0f7ff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 16px;
+      background: rgba(10,31,68,0.8);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-text {
+      display: flex;
+      align-items: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #00d4ff;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 12px;
+    }
+
+    .connect-btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-bar {
+      background: #1e293b;
+      color: #f97316;
+      margin: 12px 16px 0;
+      padding: 10px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      background: #f97316;
+      border-radius: 50%;
+    }
+
+    .feedback {
+      background: rgba(30,41,59,0.6);
+      color: #94a3b8;
+      margin: 8px 16px;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      text-align: center;
+      display: none;
+    }
+
+    .balance-card {
+      background: linear-gradient(145deg, #1e3a5f, #0f2947);
+      border-radius: 24px;
+      margin: 20px 16px;
+      padding: 32px 20px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+
+    .dolphin-logo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin-bottom: 16px;
+      box-shadow: 0 0 50px rgba(0,212,255,0.6);
+    }
+
+    .balance-title { font-size: 1.15rem; color: #94a3b8; margin-bottom: 8px; }
+    .balance-amount { font-size: 3.8rem; font-weight: 800; color: white; line-height: 1; }
+    .change-pill {
+      background: #10b981;
+      color: white;
+      font-size: 0.95rem;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin: 12px auto;
+      display: none;
+      width: fit-content;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .action-btn {
+      flex: 1;
+      background: #1e40af;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 0 16px 32px;
+    }
+
+    .feature-card {
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 24px 16px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0,212,255,0.25);
+    }
+
+    .feature-icon { font-size: 2.6rem; margin-bottom: 12px; }
+    .feature-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
+    .feature-desc { font-size: 0.85rem; color: #94a3b8; }
+
+    .token-section {
+      margin: 0 16px 32px;
+      padding: 20px;
+      background: rgba(30,41,59,0.4);
+      border-radius: 20px;
+    }
+
+    .section-title { font-size: 1.3rem; margin-bottom: 16px; color: #00d4ff; }
+    .token-list { list-style: none; }
+    .token-item {
+      background: #1f2937;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .token-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .token-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+    }
+
+    .token-info { flex: 1; }
+    .token-name { font-weight: 600; font-size: 1.1rem; }
+    .token-balance { color: #9ca3af; font-size: 0.9rem; }
+    .token-value { text-align: right; font-weight: 600; }
+    .token-change-positive { color: #10b981; font-size: 0.9rem; }
+    .token-change-negative { color: #ef4444; font-size: 0.9rem; }
+
+    .meme-section {
+      margin: 0 16px 32px;
+      padding: 20px;
+      background: rgba(30,41,59,0.4);
+      border-radius: 20px;
+    }
+
+    .meme-list { list-style: none; }
+    .meme-item {
+      background: #1f2937;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .meme-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    .meme-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+    }
+
+    .dexplore-btn {
+      display: block;
+      width: 100%;
+      background: #ec4899;
+      color: white;
+      border: none;
+      padding: 12px;
+      margin-top: 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 2000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background: #0f172a;
+      width: 92%;
+      max-width: 420px;
+      border-radius: 28px 28px 0 0;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 -12px 50px rgba(0,0,0,0.6);
+    }
+
+    .modal-title { font-size: 1.5rem; color: #00d4ff; margin-bottom: 24px; }
+
+    .wallet-btn {
+      display: block;
+      width: 100%;
+      background: #1e40af;
+      color: white;
+      border: none;
+      padding: 16px;
+      margin: 12px 0;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .close-btn { background: #334155; margin-top: 20px; }
+
+    footer {
+      margin-top: auto;
+      text-align: center;
+      padding: 24px;
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-text">
+      <img src="logo.png" class="logo" alt="OmiSwap Logo">
+      OmiSwap3.0
+    </div>
+    <button class="connect-btn">Connect Wallet</button>
+  </header>
+
+  <div class="status-bar" id="statusBar">
+    <span class="dot"></span>
+    Not connected – Install Phantom to continue
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+
+  <div class="balance-card">
+    <img class="dolphin-logo" src="logo.png" alt="OmiSwap3.0">
+    <div class="balance-title">Total Balance</div>
+    <div class="balance-amount" id="balance">$0.00</div>
+    <div class="change-pill" id="changePill">+8.42% ($968.20)</div>
+
+    <div class="action-row">
+      <button class="action-btn" id="swapBtn">Swap</button>
+      <button class="action-btn" id="sendBtn">Send</button>
+      <button class="action-btn" id="copyBtn">Copy</button>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card" id="quickSwap">
+      <div class="feature-icon">🔄</div>
+      <div class="feature-title">Quick Swap</div>
+      <div class="feature-desc">Exchange tokens</div>
+    </div>
+    <div class="feature-card" id="nftGallery">
+      <div class="feature-icon">🖼️</div>
+      <div class="feature-title">NFT Gallery</div>
+      <div class="feature-desc">View collection</div>
+    </div>
+    <div class="feature-card" id="chatTrade">
+      <div class="feature-icon">💬</div>
+      <div class="feature-title">Chat & Trade</div>
+      <div class="feature-desc">Talk with traders</div>
+    </div>
+    <div class="feature-card" id="community">
+      <div class="feature-icon">👥</div>
+      <div class="feature-title">Community</div>
+      <div class="feature-desc">Join groups</div>
+    </div>
+  </div>
+
+  <div class="token-section">
+    <div class="section-title">Live Tokens</div>
+    <ul class="token-list" id="tokenList">
+      <li>Loading your tokens...</li>
+    </ul>
+  </div>
+
+  <div class="meme-section">
+    <div class="section-title">Trending Meme Coins</div>
+    <ul class="token-list" id="memeList">
+      <li>Loading trending memes...</li>
+    </ul>
+    <button class="dexplore-btn" onclick="window.open('https://dexscreener.com/solana/trending', '_blank')">
+      Explore More on DexScreener
+    </button>
+  </div>
+
+  <!-- Wallet modal -->
+  <div class="modal" id="walletModal">
+    <div class="modal-content">
+      <div class="modal-title">Connect Wallet</div>
+
+      <button class="wallet-btn" data-wallet="phantom">Phantom (Solana)</button>
+      <button class="wallet-btn" data-wallet="metamask">MetaMask (Ethereum)</button>
+      <button class="wallet-btn" data-wallet="trust">Trust Wallet</button>
+      <button class="wallet-btn" data-wallet="rainbow">Rainbow</button>
+
+      <button class="close-btn wallet-btn" onclick="document.getElementById('walletModal').style.display='none'">Cancel</button>
+    </div>
+  </div>
+
+  <footer>© 2026 OmiSwap3.0</footer>
+
+  <script src="https://cdn.ethers.io/lib/ethers-5.7.umd.min.js"></script>
+  <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.min.js"></script>
+
+  <script>
+    const statusBar = document.getElementById('statusBar');
+    const feedback = document.getElementById('feedback');
+    const walletModal = document.getElementById('walletModal');
+    const connectBtn = document.getElementById('connectBtn');
+    const tokenList = document.getElementById('tokenList');
+    const memeList = document.getElementById('memeList');
+
+    let connected = false;
+    let address = '';
+    let chain = '';
+
+    function showFeedback(msg, isError = false) {
+      feedback.textContent = msg;
+      feedback.style.color = isError ? '#ef4444' : '#94a3b8';
+      feedback.style.display = 'block';
+      setTimeout(() => feedback.style.display = 'none', 5000);
+    }
+
+    connectBtn.onclick = () => walletModal.style.display = 'flex';
+
+    document.querySelectorAll('.wallet-btn[data-wallet]').forEach(btn => {
+      btn.onclick = () => {
+        const wallet = btn.dataset.wallet;
+        walletModal.style.display = 'none';
+        attemptConnect(wallet);
+      };
+    });
+
+    async function attemptConnect(walletName) {
+      statusBar.innerHTML = `<span class="dot" style="background:#f97316;"></span> Connecting to ${walletName}...`;
+
+      try {
+        if (walletName === 'phantom') {
+          if (!window.solana?.isPhantom) throw new Error('Phantom not installed');
+          const resp = await window.solana.connect();
+          address = resp.publicKey.toString();
+          chain = 'solana';
+        } else {
+          if (!window.ethereum) throw new Error(`${walletName} not installed`);
+          const provider = new ethers.providers.Web3Provider(window.ethereum);
+          await provider.send('eth_requestAccounts', []);
+          address = (await provider.listAccounts())[0];
+          chain = 'evm';
+        }
+        connected = true;
+        const short = address.slice(0,6) + '...' + address.slice(-4);
+        statusBar.innerHTML = `<span class="dot" style="background:#10b981;"></span> Connected (${short})`;
+        showFeedback(`Connected to \( {walletName} ( \){chain})`);
+      } catch (err) {
+        statusBar.innerHTML = `<span class="dot" style="background:#ef4444;"></span> Failed – ${err.message}`;
+        showFeedback(err.message, true);
+      }
+    }
+
+    // Your main tokens
+    const mainTokens = [
+      { id: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', icon: 'https://assets.coingecko.com/coins/images/1/small/bitcoin.png' },
+      { id: 'ethereum', symbol: 'ETH', name: 'Ethereum', icon: 'https://assets.coingecko.com/coins/images/279/small/ethereum.png' },
+      { id: 'binancecoin', symbol: 'BNB', name: 'BNB', icon: 'https://assets.coingecko.com/coins/images/825/small/bnb-icon2_2x.png' },
+      { id: 'solana', symbol: 'SOL', name: 'Solana', icon: 'https://assets.coingecko.com/coins/images/4128/small/solana.png' },
+      { id: 'cardano', symbol: 'ADA', name: 'Cardano', icon: 'https://assets.coingecko.com/coins/images/975/small/cardano.png' },
+      { id: 'ripple', symbol: 'XRP', name: 'XRP', icon: 'https://assets.coingecko.com/coins/images/44/small/xrp-symbol-white-128.png' },
+      { id: 'bonk', symbol: 'BONK', name: 'BONK', icon: 'https://assets.coingecko.com/coins/images/28600/small/bonk.jpg' },
+      { id: 'pepe', symbol: 'PEPE', name: 'PEPE', icon: 'https://assets.coingecko.com/coins/images/29850/small/pepe.png' },
+      { id: 'shiba-inu', symbol: 'SHIB', name: 'Shiba Inu', icon: 'https://assets.coingecko.com/coins/images/11939/small/shiba.png' },
+      { id: 'chainlink', symbol: 'LINK', name: 'Chainlink', icon: 'https://assets.coingecko.com/coins/images/877/small/chainlink-new-logo.png' }
+    ];
+
+    // Trending meme coins (hardcoded popular ones – you can update list)
+    const memeCoins = [
+      { name: 'dogwifhat', symbol: 'WIF', icon: 'https://assets.coingecko.com/coins/images/33566/small/dogwifhat.png' },
+      { name: 'Bonk', symbol: 'BONK', icon: 'https://assets.coingecko.com/coins/images/28600/small/bonk.jpg' },
+      { name: 'Popcat', symbol: 'POPCAT', icon: 'https://assets.coingecko.com/coins/images/33760/small/popcat.png' },
+      { name: 'Fartcoin', symbol: 'FARTCOIN', icon: 'https://assets.coingecko.com/coins/images/34000/small/fartcoin.png' },
+      { name: 'Moo Deng', symbol: 'MOODENG', icon: 'https://assets.coingecko.com/coins/images/34200/small/moodeng.png' }
+    ];
+
+    async function loadMainTokens() {
+      try {
+        const ids = mainTokens.map(t => t.id).join(',');
+        const res = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true&include_market_cap=true`);
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+
+        tokenList.innerHTML = '';
+
+        mainTokens.forEach(t => {
+          const coin = data[t.id];
+          if (!coin) return;
+
+          const item = document.createElement('li');
+          item.className = 'token-item';
+          item.innerHTML = `
+            <img src="\( {t.icon}" class="token-icon" alt=" \){t.name}" onerror="this.src='https://via.placeholder.com/48?text=${t.symbol}'">
+            <div class="token-info">
+              <div class="token-name">\( {t.name} ( \){t.symbol})</div>
+              <div class="token-balance">0 ${t.symbol}</div>
+            </div>
+            <div class="token-value">
+              \[ {coin.usd.toLocaleString(undefined, {minimumFractionDigits: 4, maximumFractionDigits: 4})}<br>
+              24h: ${coin.usd_24h_change?.toFixed(2) || '—'}%<br>
+              Market Cap: \]{(coin.usd_market_cap / 1e9).toFixed(2)}B
+            </div>
+          `;
+          item.onclick = () => window.open(`https://www.coingecko.com/en/coins/${t.id}`, '_blank');
+          tokenList.appendChild(item);
+        });
+      } catch (e) {
+        tokenList.innerHTML = '<li style="color:#ef4444;">Failed to load tokens – check internet</li>';
+      }
+    }
+
+    function loadMemeCoins() {
+      memeList.innerHTML = '';
+
+      memeCoins.forEach(m => {
+        const item = document.createElement('li');
+        item.className = 'meme-item';
+        item.innerHTML = `
+          <img src="\( {m.icon}" class="token-icon" alt=" \){m.name}" onerror="this.src='https://via.placeholder.com/48?text=${m.symbol}'">
+          <div class="token-info">
+            <div class="token-name">\( {m.name} ( \){m.symbol})</div>
+          </div>
+          <div class="token-value">
+            Trending<br>
+            <span style="color:#ec4899;">View on DexScreener</span>
+          </div>
+        `;
+        item.onclick = () => window.open(`https://dexscreener.com/search?q=${m.symbol}`, '_blank');
+        memeList.appendChild(item);
+      });
+    }
+
+    // Load data
+    loadMainTokens();
+    loadMemeCoins();
+
+    // Auto-refresh main tokens every 60 seconds
+    setInterval(loadMainTokens, 60000);
+
+    // Connect wallet
+    connectBtn.onclick = () => walletModal.style.display = 'flex';
+
+    document.querySelectorAll('.wallet-btn[data-wallet]').forEach(btn => {
+      btn.onclick = () => {
+        const wallet = btn.dataset.wallet;
+        walletModal.style.display = 'none';
+        attemptConnect(wallet);
+      };
+    });
+
+    // Swap & Send
+    document.getElementById('swapBtn').onclick = document.getElementById('quickSwap').onclick = () => {
+      if (!connected) return showFeedback('Connect wallet first', true);
+      showFeedback('Opening swap...');
+      if (chain === 'solana') {
+        window.open('https://jup.ag/swap/SOL-USDC', '_blank');
+      } else {
+        window.open('https://app.uniswap.org/#/swap', '_blank');
+      }
+    };
+
+    document.getElementById('sendBtn').onclick = async () => {
+      if (!connected) return showFeedback('Connect wallet first', true);
+
+      const recipient = prompt('Enter recipient address:');
+      if (!recipient) return showFeedback('Send cancelled');
+
+      const amountStr = prompt('Enter amount (SOL/ETH):');
+      const amount = parseFloat(amountStr);
+      if (isNaN(amount) || amount <= 0) return showFeedback('Invalid amount', true);
+
+      showFeedback(`Simulating send of ${amount} ${chain.toUpperCase()} to ${recipient}...`);
+
+      setTimeout(() => {
+        showFeedback(`Send simulated! (Tx would be confirmed in real mode)`);
+      }, 2000);
+    };
+
+    document.getElementById('copyBtn').onclick = () => {
+      if (!connected) return showFeedback('Connect wallet first', true);
+      navigator.clipboard.writeText(address).then(() => showFeedback('Address copied'));
+    };
+
+    document.getElementById('nftGallery').onclick = () => window.open('https://opensea.io/', '_blank');
+    document.getElementById('chatTrade').onclick = () => window.open('https://t.me/omiswapchat', '_blank');
+    document.getElementById('community').onclick = () => window.open('https://discord.gg/yourserver', '_blank');
+  </script>
+</body>
+</html>
